@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Новорічний піксель-арт: алгебра 8</title>
+<meta name="claude:search" content="Гра з алгебри для 8 класу: розв’язуй завдання про раціональні вирази, рівняння та обернену пропорційність і відкривай п’ять новорічних піксельних картинок. Математичне розфарбування за номерами клітинок.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{--bg:#eaf2fb;--card:#fff;--ink:#14284b;--line:#9fb4d4;--ac:#c62b3b;--ok:#147a4b;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1a33;--card:#172745;--ink:#eaf2ff;--line:#415a85;--ac:#ff6b78;--ok:#55d896;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0d1a33;--card:#172745;--ink:#eaf2ff;--line:#415a85;--ac:#ff6b78;--ok:#55d896;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif}
+main{max-width:960px;margin:auto;padding:16px}h1{margin:0 0 4px;font-size:1.7rem}h2{font-size:1.1rem;margin:12px 0}
+button,input{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:6px;padding:6px 10px}
+button{cursor:pointer}button[aria-pressed=true]{border-color:var(--ac);font-weight:700}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:20px;align-items:start}
+.art{position:sticky;top:env(safe-area-inset-top,0);background:var(--bg);padding:8px 0;z-index:2}
+#grid{display:grid;grid-template-columns:repeat(12,1fr);max-width:420px;margin:auto}
+#grid div{aspect-ratio:1;border:1px solid var(--line);display:grid;place-items:center;font-size:.75rem;background:var(--card)}
+#grid div.n{background:none;border-color:transparent}
+.task{background:var(--card);border-radius:8px;padding:10px 12px;margin-bottom:10px;border-left:6px solid var(--line)}
+.task.done{border-color:var(--ok)}
+.q{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0}.q>span{flex:1;min-width:190px}
+input{width:64px;text-align:center}input.bad{border-color:var(--ac)}input.good{border-color:var(--ok)}
+.f{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px}.f i{font-style:normal;padding:0 4px}.f i+i{border-top:2px solid}
+#msg{text-align:center;font-weight:700;min-height:1.4em}
+@media(max-width:700px){.wrap{grid-template-columns:1fr}#grid{max-width:270px}#grid div{font-size:.6rem}}
+</style>
+</head>
+<body>
+<main>
+<h1>Новорічний піксель-арт 🎄</h1>
+<div>Відповіді а) і б) — номери клітинок (від 1 до 11). Якщо обидві правильні, у рядку з номером завдання зафарбуються клітинки від а) до б).</div>
+<nav id="nav"></nav>
+<h2 id="topic"></h2>
+<div class="wrap">
+<section class="art"><div id="grid"></div><p id="msg" role="status"></p><nav style="justify-content:center"><button id="new">Нові завдання</button></nav></section>
+<section id="tasks"></section>
+</div>
+</main>
+<script>
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const F=(a,b)=>`<span class="f"><i>${a}</i><i>${b}</i></span>`;
+const S=v=>v<0?`− ${-v}`:`+ ${v}`;
+const box='□';
+/* Кожен шаблон отримує відповідь n і будує завдання */
+const T=[
+/* скорочення дробів */
+[n=>{const k=R(2,6);return`Скороти: ${F(n*k+'a²',k+'a')} = ${box}·a`},
+ n=>`${F(`x² − ${n*n}`,`x − ${n}`)} = x + ${box}`,
+ n=>`При якому x дріб ${F(`x − ${n}`,`x + ${R(1,9)}`)} дорівнює нулю?`,
+ n=>`При якому x не має змісту дріб ${F(R(2,20),`x − ${n}`)}?`,
+ n=>{const c=n+R(1,5);return`Знайди значення ${F(`x² − ${c*c}`,`x − ${c}`)}, якщо x = ${n-c<0?'−'+(c-n):n-c}`}],
+/* додавання і віднімання */
+[n=>{const k=R(2,9);return`${F(n+k,'a')} − ${F(k,'a')} = ${F(box,'a')}`},
+ n=>{const c=R(2,9);return`${F(n+'x',`x − ${c}`)} − ${F(n*c,`x − ${c}`)} = ${box}`},
+ n=>{const m=R(2,6),k=R(1,9);return`Знайди значення ${F(`x + ${k}`,m)} − ${F(k,m)}, якщо x = ${n*m}`},
+ n=>`${F('x²',`x − ${n}`)} − ${F(n*n,`x − ${n}`)} = x + ${box}`,
+ n=>{const m=R(2,5);return`${F(n,m+'a')} + ${F(n*(m-1),m+'a')} = ${F(box,'a')}`}],
+/* множення і ділення */
+[n=>{const k=R(2,7);return`${F(n*k,'b')} · ${F('b',k)} = ${box}`},
+ n=>{const k=R(2,7),m=R(2,7);return`${F(n*k,m+'y')} : ${F(k,m+'y')} = ${box}`},
+ n=>{const c=R(2,9),k=R(2,6);return`${F(`${n}x − ${n*c}`,k)} · ${F(k,`x − ${c}`)} = ${box}`},
+ n=>{const k=R(2,6);return`${F(k+'x²','y')} · ${F(n+'y',k+'x²')} = ${box}`},
+ n=>{const c=R(2,9);return`${F(`x² − ${c*c}`,n+'x')} : ${F(`x − ${c}`,n*n+'x')} = ${box}·(x + ${c})`}],
+/* рівняння та степінь із цілим показником */
+[n=>{const k=R(2,9);return`Розв’яжи: ${F(k*n,'x')} = ${k}`},
+ n=>{let e=R(1,9);if(e===n||2*e===n)e=12;return`Розв’яжи: ${F(`x ${S(n-2*e)}`,`x − ${e}`)} = 2`},
+ n=>{const k=R(2,6);return`a<sup>−${k}</sup> · a<sup>${n+k}</sup> = a<sup>${box}</sup>`},
+ n=>{const k=R(2,9);return`Стандартний вигляд: 0,${'0'.repeat(n-1)}${k} = ${k} · 10<sup>−${box}</sup>`},
+ n=>{const k=R(2,5);return`x<sup>${k}</sup> : x<sup>−${n}</sup> = x<sup>${k} + ${box}</sup>`}],
+/* обернена пропорційність */
+[n=>{const c=R(2,9);return`y = ${F(n*c,'x')}. Знайди y, якщо x = ${c}`},
+ n=>{const c=R(2,9);return`y = ${F(n*c,'x')}. Знайди x, якщо y = ${c}`},
+ n=>`Графік y = ${F('k','x')} проходить через точку A(${n*2}; 0,5). Знайди k`,
+ n=>`Графік y = ${F(box,'x')} проходить через точку B(2; ${String(n/2).replace('.',',')}). Знайди □`,
+ n=>{const c=R(2,9);return`y = ${F('−'+n*c,'x')}. Знайди y, якщо x = −${c}`}]
+];
+const rows=s=>s.split(' ').map(p=>p.split('-').map(Number));
+const C={g:'#1f9d55',y:'#f6c21c',b:'#8b5a2b',o:'#f57c20',u:'#47aee8',r:'#d93646',s:'#a9b4c2'};
+const P=[
+{name:'ялинка',topic:'Скорочення раціональних дробів',r:'6-6 5-7 4-8 5-7 3-9 4-8 2-10 1-11 5-7 5-7',c:'yggggggg'+'bb'},
+{name:'сніговик',topic:'Додавання і віднімання дробів',r:'5-7 4-8 5-7 4-8 5-7 3-9 4-8 3-9 2-10 3-9',c:'oouuuuuuuu'},
+{name:'ялинкова куля',topic:'Множення і ділення дробів',r:'6-6 5-7 4-8 3-9 2-10 2-10 2-10 3-9 4-8 5-7',c:'ssrryryrrr'},
+{name:'подарунок',topic:'Раціональні рівняння і степені',r:'4-8 5-7 1-11 1-11 2-10 2-10 2-10 2-10 2-10 2-10',c:'rrrrggyggg'},
+{name:'дзвіночок',topic:'Функція y = k/x (обернена пропорційність)',r:'6-6 5-7 4-8 4-8 3-9 3-9 3-9 2-10 1-11 5-7',c:'ooyyyyyyoo'}
+];
+const $=id=>document.getElementById(id),state=[];
+let cur=0;
+function make(i){
+ const pool=T[i];let j=R(0,4);
+ return{rows:rows(P[i].r).map(a=>({a,done:false,val:['',''],q:a.map(n=>pool[j++%pool.length](n))}))};
+}
+function grid(){
+ const s=state[cur];let h='<div class="n"></div>';
+ for(let x=1;x<12;x++)h+=`<div class="n">${x}</div>`;
+ s.rows.forEach((r,y)=>{h+=`<div class="n">${y+1}</div>`;
+  for(let x=1;x<12;x++)h+=`<div${r.done&&x>=r.a[0]&&x<=r.a[1]?` style="background:${C[P[cur].c[y]]}"`:''}></div>`});
+ $('grid').innerHTML=h;
+ const d=s.rows.filter(r=>r.done).length;
+ $('msg').textContent=d===10?`Це ${P[cur].name}! 🎉 З Новим роком!`:`Розв’язано ${d} з 10. Що вийде?`;
+}
+function show(){
+ state[cur]??=make(cur);
+ $('nav').innerHTML=P.map((p,i)=>`<button aria-pressed="${i===cur}" data-i="${i}">Картинка ${i+1}${state[i]?.rows.every(r=>r.done)?' ✓':''}</button>`).join('');
+ $('topic').textContent=P[cur].topic;
+ $('tasks').innerHTML=state[cur].rows.map((r,y)=>`<form class="task${r.done?' done':''}" data-y="${y}"><b>Завдання ${y+1}</b>${r.q.map((q,k)=>`<label class="q"><span>${'аб'[k]}) ${q}</span><input inputmode="numeric" autocomplete="off" aria-label="Відповідь ${'аб'[k]}" value="${r.val[k]}"${r.done?' readonly class="good"':''}></label>`).join('')}${r.done?'✅ Рядок зафарбовано':'<button>Перевірити</button> <span></span>'}</form>`).join('');
+ grid();
+}
+$('nav').onclick=e=>{const i=e.target.dataset.i;if(i!=null){cur=+i;show()}};
+$('tasks').oninput=e=>{const f=e.target.closest('form');state[cur].rows[f.dataset.y].val=[...f.querySelectorAll('input')].map(i=>i.value.replace(/[^0-9]/g,''))};
+$('tasks').onsubmit=e=>{
+ e.preventDefault();const f=e.target,r=state[cur].rows[f.dataset.y];
+ const ok=[...f.querySelectorAll('input')].map((el,k)=>{const good=el.value.trim()!==''&&Number(el.value)===r.a[k];el.className=good?'good':'bad';return good});
+ if(ok[0]&&ok[1]){r.done=true;show()}
+ else f.querySelector('button+span').textContent=ok[0]?'Перевір б)':ok[1]?'Перевір а)':'Перевір обидві відповіді';
+};
+let armed=false;
+$('new').onclick=e=>{
+ if(!armed){armed=true;e.target.textContent='Натисни ще раз: прогрес зітреться';setTimeout(()=>{armed=false;e.target.textContent='Нові завдання'},3000);return}
+ armed=false;e.target.textContent='Нові завдання';state[cur]=make(cur);show();
+};
+show();
+</script>
+</body>
+</html>
